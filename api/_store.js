@@ -1,0 +1,9 @@
+const memoryStore = globalThis.__teachflowStore || { courses:{}, students:{}, answers:{} };
+globalThis.__teachflowStore = memoryStore;
+const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+async function redis(command){ if(!KV_URL||!KV_TOKEN) return null; const res=await fetch(KV_URL,{method:'POST',headers:{Authorization:`Bearer ${KV_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify(command)}); if(!res.ok) throw new Error(await res.text()); return (await res.json()).result; }
+export async function getJSON(key,fallback){ if(KV_URL&&KV_TOKEN){ const val=await redis(['GET',key]); if(!val)return fallback; try{return JSON.parse(val)}catch{return fallback} } return memoryStore[key] ?? fallback; }
+export async function setJSON(key,value){ if(KV_URL&&KV_TOKEN){ await redis(['SET',key,JSON.stringify(value)]); return; } memoryStore[key]=value; }
+export function makeCode(prefix='TF'){ return `${prefix}${Math.floor(1000+Math.random()*9000)}`; }
+export function uid(prefix='id'){ return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2,8)}`; }

@@ -1,0 +1,1 @@
+{"name":"teachflow-ai-interactive-v4","version":"4.0.0","type":"module","scripts":{"dev":"vercel dev","deploy":"vercel --prod"},"dependencies":{}}
